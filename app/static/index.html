@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GradSignal — LinkedIn Fresher Job Application Copilot</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <div>
+        <h1>GradSignal</h1>
+        <p>Evidence-Grounded LinkedIn Copilot for Freshers</p>
+      </div>
+    </div>
+
+    <nav class="nav-tabs" aria-label="Primary">
+      <button class="nav-tab active" data-tab="analyzer">Job Analyzer</button>
+      <button class="nav-tab" data-tab="pipeline">Application Pipeline</button>
+      <button class="nav-tab" data-tab="profile">Fresher Profile</button>
+    </nav>
+
+    <button id="openKeyModalBtn" class="key-pill" type="button">
+      <span id="keyStatusDot" class="status-dot warn"></span>
+      <span id="keyStatusText">Add AI Key</span>
+    </button>
+  </header>
+
+  <main class="container">
+    <!-- TAB 1: JOB ANALYZER -->
+    <section id="tab-analyzer" class="tab-panel active">
+      <div class="split-grid">
+        <div class="card input-card">
+          <div class="card-header">
+            <h2>1. LinkedIn Job Input</h2>
+            <select id="sampleJobSelect" aria-label="Load sample LinkedIn job">
+              <option value="">Load a realistic sample job...</option>
+            </select>
+          </div>
+
+          <form id="analyzeForm" class="form-stack">
+            <div class="row-2">
+              <label>
+                Job Title
+                <input id="jobTitle" type="text" placeholder="Associate Software Engineer" required />
+              </label>
+              <label>
+                Company
+                <input id="jobCompany" type="text" placeholder="Acme AI" required />
+              </label>
+            </div>
+
+            <div class="row-3">
+              <label>
+                Location
+                <input id="jobLocation" type="text" value="Bengaluru / Remote" />
+              </label>
+              <label>
+                Listed Level
+                <select id="jobLevel">
+                  <option value="Entry level">Entry level</option>
+                  <option value="Internship">Internship</option>
+                  <option value="Associate">Associate</option>
+                </select>
+              </label>
+              <label>
+                LinkedIn URL
+                <input id="jobUrl" type="url" placeholder="https://www.linkedin.com/jobs/view/..." />
+              </label>
+            </div>
+
+            <label>
+              Job Description (paste full LinkedIn JD)
+              <textarea id="jobDescription" rows="10" placeholder="Paste the full LinkedIn job description here..." required></textarea>
+            </label>
+
+            <label>
+              Easy Apply Screening Questions (optional, one per line)
+              <textarea id="jobQuestions" rows="3" placeholder="Are you authorized to work without sponsorship?&#10;What is your earliest start date?"></textarea>
+            </label>
+
+            <div class="actions-row">
+              <button id="analyzeBtn" class="btn primary" type="submit">
+                Run Fresher Audit &amp; AI Copilot
+              </button>
+              <button id="clearJobBtn" class="btn ghost" type="button">Clear</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card results-card" id="resultsContainer">
+          <div id="resultsEmpty" class="empty-state">
+            <h3>Ready to audit a LinkedIn posting</h3>
+            <p>
+              Select a sample job on the left or paste any LinkedIn job description to detect hidden
+              3+ year experience traps, audit requirements against your projects, generate source-bound
+              resume bullet diffs, and draft 300-char referral notes.
+            </p>
+          </div>
+
+          <div id="resultsContent" class="hidden">
+            <div class="verdict-banner" id="verdictBanner">
+              <div>
+                <div class="verdict-meta">
+                  <span id="verdictBadge" class="badge">VERDICT</span>
+                  <span id="analysisModeBadge" class="badge subtle">Mode</span>
+                  <span id="expDetectedBadge" class="badge subtle">0-1 yrs</span>
+                </div>
+                <h2 id="resJobHeader">Role @ Company</h2>
+                <p id="resVerdictSummary"></p>
+                <p id="resFallbackNotice" class="fallback-note hidden"></p>
+              </div>
+              <div class="roi-box">
+                <span class="roi-label">Apply ROI</span>
+                <strong id="resRoiScore">0</strong>
+                <span class="roi-sub">/ 100</span>
+              </div>
+            </div>
+
+            <div class="pipeline-quick-actions">
+              <button class="btn small primary" data-track-status="applied">Log as Applied</button>
+              <button class="btn small secondary" data-track-status="outreach_sent">Applied + Sent Note</button>
+              <button class="btn small ghost" data-track-status="saved">Save for Later</button>
+              <button class="btn small danger-ghost" data-track-status="skipped_trap">Skip Trap</button>
+              <span id="trackFeedback" class="feedback-inline"></span>
+            </div>
+
+            <div class="section-block">
+              <h3>Hidden-Seniority &amp; Red-Flag Traps</h3>
+              <div id="trapsList" class="stack-sm"></div>
+            </div>
+
+            <div class="section-block">
+              <h3>Claim-vs-Evidence Requirement Audit</h3>
+              <div id="auditList" class="audit-grid"></div>
+            </div>
+
+            <div class="section-block">
+              <h3>Zero-Hallucination Resume Bullet Diff</h3>
+              <div id="bulletsList" class="stack-sm"></div>
+            </div>
+
+            <div class="section-block">
+              <h3>LinkedIn Micro-Outreach (300-Char Enforced + Anti-Cliche)</h3>
+              <div id="outreachList" class="outreach-grid"></div>
+            </div>
+
+            <div class="section-block">
+              <h3>3-Stage Follow-Up Cadence</h3>
+              <div id="cadenceList" class="cadence-grid"></div>
+            </div>
+
+            <div class="section-block">
+              <h3>Easy Apply Screening Q&amp;A</h3>
+              <div id="qaList" class="stack-sm"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: APPLICATION PIPELINE -->
+    <section id="tab-pipeline" class="tab-panel">
+      <div class="kpi-strip" id="kpiStrip"></div>
+      <div class="card">
+        <div class="card-header">
+          <h2>Tracked Applications &amp; Follow-Up Queue</h2>
+          <button id="refreshPipelineBtn" class="btn small ghost" type="button">Refresh</button>
+        </div>
+        <div id="pipelineList" class="stack-sm"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: FRESHER PROFILE -->
+    <section id="tab-profile" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <h2>Master Fresher Profile (Source of Truth)</h2>
+          <div class="actions-row">
+            <button id="resetProfileBtn" class="btn small ghost" type="button">Load Sample Profile</button>
+            <button id="saveProfileBtn" class="btn small primary" type="button">Save Profile</button>
+          </div>
+        </div>
+        <p class="muted">
+          Every resume rewrite, requirement audit, and screening answer is strictly grounded in this profile.
+        </p>
+        <div class="row-2">
+          <label>Full Name <input id="profName" type="text" /></label>
+          <label>Headline <input id="profHeadline" type="text" /></label>
+        </div>
+        <div class="row-3">
+          <label>Graduation Year <input id="profGradYear" type="number" /></label>
+          <label>Degree <input id="profDegree" type="text" /></label>
+          <label>University <input id="profUniversity" type="text" /></label>
+        </div>
+        <div class="row-3">
+          <label>Work Authorization <input id="profAuth" type="text" /></label>
+          <label>Notice Period <input id="profNotice" type="text" /></label>
+          <label>Expected Compensation <input id="profComp" type="text" /></label>
+        </div>
+        <label>
+          Skills (comma-separated)
+          <input id="profSkills" type="text" />
+        </label>
+        <label>
+          Experiences &amp; Projects JSON (keeps source IDs for hallucination-guard citations)
+          <textarea id="profJsonEditor" rows="16" class="mono"></textarea>
+        </label>
+        <p id="profileFeedback" class="feedback-inline"></p>
+      </div>
+    </section>
+  </main>
+
+  <!-- AI KEY MODAL -->
+  <div id="keyModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="keyModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="keyModalTitle">Configure AI API Key</h2>
+        <button id="closeKeyModalBtn" class="btn small ghost" type="button">Close</button>
+      </div>
+      <p class="muted">
+        Add your API key to unlock full LLM tailoring and outreach. Without a key, GradSignal runs in
+        deterministic Heuristic Preview mode. Keys saved to <code>.env</code> stay local and are gitignored.
+      </p>
+
+      <div class="form-stack">
+        <label>
+          Provider
+          <select id="llmProvider">
+            <option value="google_ai">Google AI (Gemini OpenAI-Compat)</option>
+            <option value="openai">OpenAI</option>
+            <option value="groq">Groq</option>
+            <option value="openrouter">OpenRouter</option>
+            <option value="ollama">Ollama (Local)</option>
+            <option value="custom">Custom OpenAI-Compatible</option>
+          </select>
+        </label>
+
+        <div class="row-2">
+          <label>
+            Model
+            <input id="llmModel" type="text" placeholder="gemini-2.5-flash" />
+          </label>
+          <label>
+            API Base URL
+            <input id="llmBaseUrl" type="text" placeholder="https://..." />
+          </label>
+        </div>
+
+        <label>
+          API Key
+          <div class="key-input-wrap">
+            <input id="llmApiKey" type="password" placeholder="Paste your API key..." autocomplete="off" />
+            <button id="toggleKeyVisBtn" class="btn small ghost" type="button">Show</button>
+          </div>
+        </label>
+
+        <label class="checkbox-row">
+          <input id="saveToEnvCheck" type="checkbox" />
+          <span>Also save locally to <code>.env</code> (gitignored)</span>
+        </label>
+
+        <div class="actions-row">
+          <button id="testKeyBtn" class="btn secondary" type="button">Test Connection</button>
+          <button id="saveKeyBtn" class="btn primary" type="button">Save &amp; Activate</button>
+        </div>
+        <p id="keyTestResult" class="feedback-block"></p>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/static/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,23 @@
+[project]
+name = "gradsignal-linkedin-copilot"
+version = "0.1.0"
+description = "Evidence-grounded LinkedIn job application copilot, hidden-seniority trap detector, and micro-outreach sequencer for freshers."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+dependencies = [
+    "fastapi>=0.115.0,<1.0.0",
+    "uvicorn[standard]>=0.32.0,<1.0.0",
+    "pydantic>=2.9.0,<3.0.0",
+    "httpx>=0.27.0,<1.0.0",
+    "python-dotenv>=1.0.1,<2.0.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.3.0,<9.0.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

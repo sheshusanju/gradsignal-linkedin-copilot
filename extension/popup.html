@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>GradSignal Sidekick</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <header>
+    <h1>GradSignal Sidekick</h1>
+    <span id="serverBadge" class="badge">Local API</span>
+  </header>
+
+  <section class="controls">
+    <input id="serverUrl" type="text" value="http://127.0.0.1:8420" placeholder="GradSignal server URL" />
+    <div class="row">
+      <select id="provider">
+        <option value="google_ai">Google AI</option>
+        <option value="openai">OpenAI</option>
+        <option value="groq">Groq</option>
+        <option value="ollama">Ollama</option>
+      </select>
+      <input id="apiKey" type="password" placeholder="Optional API Key (or use .env)" />
+    </div>
+    <button id="analyzeTabBtn" class="primary">Analyze Current LinkedIn Job</button>
+  </section>
+
+  <section id="statusMsg" class="muted"></section>
+
+  <section id="output" class="hidden">
+    <div class="verdict-card">
+      <div>
+        <strong id="verdictLabel">VERDICT</strong>
+        <p id="roleCompany" class="muted"></p>
+      </div>
+      <div class="roi"><span id="roiScore">0</span>/100</div>
+    </div>
+
+    <div id="trapsBox" class="block"></div>
+    <div id="noteBox" class="block"></div>
+    <div class="actions">
+      <button id="prefillBtn">Prefill Open Easy Apply</button>
+      <button id="logAppliedBtn" class="primary">Log Applied</button>
+    </div>
+  </section>
+
+  <script src="popup.js"></script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+{
+  "manifest_version": 3,
+  "name": "GradSignal — LinkedIn Fresher Job Sidekick",
+  "version": "0.1.0",
+  "description": "Human-in-the-loop fresher trap detector, grounded resume helper, and 300-char referral note generator for LinkedIn Jobs.",
+  "permissions": ["activeTab", "scripting", "storage"],
+  "host_permissions": [
+    "http://127.0.0.1:8420/*",
+    "http://localhost:8420/*"
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "GradSignal Job Sidekick"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://www.linkedin.com/jobs/*"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}
